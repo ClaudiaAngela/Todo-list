@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo Board</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <form class="row g-2 mb-4" method="POST" action="{{ url_for('add_task') }}">
+      {{ form.hidden_tag() }}
+      <div class="col-md-7">
+        {{ form.title(class="form-control", placeholder="Adaugă un card...") }}
+      </div>
+      <div class="col-md-3">
+        {{ form.status(class="form-select") }}
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Adaugă</button>
+      </div>
+    </form>
+
+    <div class="row g-3">
+      {% for col_key, col_label in [("todo", "To Do"), ("doing", "Doing"), ("done", "Done")] %}
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">{{ col_label }}</div>
+            <div class="card-body d-flex flex-column gap-2">
+              {% for task in tasks if task.status == col_key %}
+                <div class="border rounded p-2 bg-white">
+                  <div class="mb-2">{{ task.title }}</div>
+                  <div class="d-flex gap-1">
+                    {% if col_key != "todo" %}
+                      <form method="POST" action="{{ url_for('move_task', task_id=task.id, new_status='todo' if col_key == 'doing' else 'doing') }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">&larr;</button>
+                      </form>
+                    {% endif %}
+                    {% if col_key != "done" %}
+                      <form method="POST" action="{{ url_for('move_task', task_id=task.id, new_status='doing' if col_key == 'todo' else 'done') }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">&rarr;</button>
+                      </form>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" class="ms-auto">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</body>
+</html>
